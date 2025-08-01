@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta 
+      name="viewport" 
+      content="width=device-width, maximum-scale=1, user-scalable=no" />
+    <title>Jumper Game - TypeScript</title>
+    <link rel="stylesheet" href="src/styles/main.css" />
+  </head>
+  <body>
+    <div id="score-container">
+      <p id="score-label">得分:</p>
+      <p id="score">0</p>
+    </div>
+    
+    <div id="result" class="modal" style="display: none;">
+      <div id="mask" class="modal-content">
+        <p>本次得分</p>
+        <p id="result-score">0</p>
+        <div id="result-button">
+          <button 
+            id="restart-button" 
+            type="button" 
+            class="restart"
+            onclick="window.restartGame?.()"
+          >
+            重新开始
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <div id="webgl-output"></div>
+    
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
