@@ -4,10 +4,12 @@ import { GameState } from '@/game/game-state';
 import { ParticleSystem } from '@/utils/particle-system';
 import { Logger } from '@/utils/logger';
 import { GAME_CONFIG, SCENE_CONFIG, GAME_SETTINGS } from '@/constants/game-config';
+import { EngineEffects } from '@/utils/engine-effects';
 
 class JumperGame {
   private gameState: GameState;
   private particleSystem: ParticleSystem;
+  private engineEffects: EngineEffects;
   private basicObjects: THREE.Group[] = [];
   private gameObjects: (THREE.Group | undefined)[] = [];
   private nextObjectPosition = new THREE.Vector3(0, 2, 0);
@@ -21,6 +23,7 @@ class JumperGame {
   constructor() {
     this.gameState = new GameState();
     this.particleSystem = new ParticleSystem(this.gameState.scene);
+    this.engineEffects = new EngineEffects(this.gameState.scene);
     
     this.initializeScene();
     this.loadModels();
@@ -29,24 +32,65 @@ class JumperGame {
   }
 
   private initializeScene(): void {
-    // Setup plane
+    // Setup plane with better material
     const planeGeometry = new THREE.PlaneGeometry(SCENE_CONFIG.PLANE_SIZE, SCENE_CONFIG.PLANE_SIZE);
-    const planeMaterial = new THREE.MeshLambertMaterial({ color: SCENE_CONFIG.PLANE_COLOR });
+    const planeMaterial = new THREE.MeshStandardMaterial({ 
+      color: SCENE_CONFIG.PLANE_COLOR,
+      roughness: 0.8,
+      metalness: 0.2
+    });
     const plane = new THREE.Mesh(planeGeometry, planeMaterial);
     plane.rotation.x = -0.5 * Math.PI;
     plane.position.set(0, 0, 0);
     plane.receiveShadow = true;
     this.gameState.scene.add(plane);
 
-    // Setup lighting
-    const ambientLight = new THREE.AmbientLight(
-      SCENE_CONFIG.AMBIENT_COLOR,
-      SCENE_CONFIG.AMBIENT_INTENSITY
-    );
+    // Professional lighting setup
+    // Main directional light (sun)
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    directionalLight.position.set(50, 100, 50);
+    directionalLight.castShadow = true;
+    directionalLight.shadow.mapSize.width = 2048;
+    directionalLight.shadow.mapSize.height = 2048;
+    directionalLight.shadow.camera.near = 0.1;
+    directionalLight.shadow.camera.far = 500;
+    directionalLight.shadow.camera.left = -100;
+    directionalLight.shadow.camera.right = 100;
+    directionalLight.shadow.camera.top = 100;
+    directionalLight.shadow.camera.bottom = -100;
+    this.gameState.scene.add(directionalLight);
+
+    // Ambient light for overall illumination
+    const ambientLight = new THREE.AmbientLight(0x404040, 0.4);
     this.gameState.scene.add(ambientLight);
 
+    // Hemisphere light for natural lighting
+    const hemisphereLight = new THREE.HemisphereLight(0xffffff, 0x080820, 0.6);
+    this.gameState.scene.add(hemisphereLight);
+
+    // Point lights for engine glow effects
+    const engineLight1 = new THREE.PointLight(0x00ffff, 0.8, 50);
+    engineLight1.position.set(-20, 5, -20);
+    this.gameState.scene.add(engineLight1);
+
+    const engineLight2 = new THREE.PointLight(0xff00ff, 0.6, 40);
+    engineLight2.position.set(20, 8, 20);
+    this.gameState.scene.add(engineLight2);
+
+    // Enhanced spotlight for dramatic effect
+    this.gameState.spotLight.intensity = 1.5;
+    this.gameState.spotLight.angle = Math.PI / 4;
+    this.gameState.spotLight.penumbra = 0.3;
+    this.gameState.spotLight.decay = 2;
+    this.gameState.spotLight.distance = 200;
+    this.gameState.spotLight.color = new THREE.Color(0xffffff);
     this.gameState.spotLight.target = plane;
     this.gameState.scene.add(this.gameState.spotLight);
+
+    // Rim light for edge definition
+    const rimLight = new THREE.DirectionalLight(0x4488ff, 0.3);
+    rimLight.position.set(-50, 20, -50);
+    this.gameState.scene.add(rimLight);
 
     // Add renderer to DOM
     const container = document.getElementById('webgl-output');
@@ -222,9 +266,13 @@ class JumperGame {
   }
 
   private startGameLoop(): void {
+    const clock = new THREE.Clock();
     const animate = (): void => {
       requestAnimationFrame(animate);
+      const elapsedTime = clock.getElapsedTime();
+      
       this.update();
+      this.engineEffects.update(elapsedTime);
       this.gameState.renderer.render(this.gameState.scene, this.gameState.camera);
     };
     animate();
