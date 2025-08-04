@@ -4,12 +4,10 @@ import { GameState } from '@/game/game-state';
 import { ParticleSystem } from '@/utils/particle-system';
 import { Logger } from '@/utils/logger';
 import { GAME_CONFIG, SCENE_CONFIG, GAME_SETTINGS } from '@/constants/game-config';
-import { EngineEffects } from '@/utils/engine-effects';
 
 class JumperGame {
   private gameState: GameState;
   private particleSystem: ParticleSystem;
-  private engineEffects: EngineEffects;
   private basicObjects: THREE.Group[] = [];
   private gameObjects: (THREE.Group | undefined)[] = [];
   private nextObjectPosition = new THREE.Vector3(0, 2, 0);
@@ -23,7 +21,6 @@ class JumperGame {
   constructor() {
     this.gameState = new GameState();
     this.particleSystem = new ParticleSystem(this.gameState.scene);
-    this.engineEffects = new EngineEffects(this.gameState.scene);
     
     this.initializeScene();
     this.loadModels();
@@ -272,7 +269,6 @@ class JumperGame {
       const elapsedTime = clock.getElapsedTime();
       
       this.update();
-      this.engineEffects.update(elapsedTime);
       this.gameState.renderer.render(this.gameState.scene, this.gameState.camera);
     };
     animate();
