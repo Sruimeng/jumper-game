@@ -203,7 +203,6 @@ class JumperGame {
       this.gameState.scene.add(newObject);
       
       this.gameState.objCount++;
-      this.gameState.score++;
       this.updateScore();
 
       // Remove old objects
@@ -410,7 +409,6 @@ class JumperGame {
     } else {
       this.gameState.downState = true;
       this.gameState.objCount--;
-      this.gameState.score--;
     }
   }
 
